@@ -1,372 +1,327 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virtual Room with A-Frame</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Virtual Room</title>
 
-<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 
-<style>
-body {
-  margin: 0;
-}
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
 
-#panel {
-  position: fixed;
-  z-index: 9999;
-  top: 8px;
-  left: 8px;
-  color: white;
-  background: #172B39;
-  padding: 8px;
-  border-radius: 8px;
-}
+    #controls {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 9999;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-width: 95%;
+    }
 
-button {
-  padding: 10px;
-  margin: 3px;
-}
+    button {
+      padding: 10px 13px;
+      border: none;
+      border-radius: 6px;
+      background: #34495e;
+      color: white;
+      font-size: 13px;
+      cursor: pointer;
+    }
 
-#status {
-  font: 14px sans-serif;
-  margin-top: 6px;
-}
-</style>
+    button:hover {
+      background: #55758f;
+    }
+
+    #message {
+      position: fixed;
+      bottom: 12px;
+      left: 10px;
+      z-index: 9999;
+      padding: 8px 12px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+  </style>
 </head>
 
 <body>
 
-<div id="panel">
+  <div id="controls">
+    <button onclick="changeChair('#2874A6')">Blue Chair</button>
+    <button onclick="changeChair('#C0392B')">Red Chair</button>
+    <button onclick="changeChair('#229954')">Green Chair</button>
 
-  <span id="design">
-    <button onclick="color('#C62828')">Red Chair</button>
-    <button onclick="color('#1565C0')">Blue Chair</button>
+    <button onclick="changeWalls('#E8DCC8')">Beige Wall</button>
+    <button onclick="changeWalls('#A8C7A0')">Green Wall</button>
+    <button onclick="changeWalls('#A9C9DC')">Blue Wall</button>
 
     <button onclick="layoutA()">Layout A</button>
     <button onclick="layoutB()">Layout B</button>
-
-    <button onclick="wall('#E8DCC8')">Beige Wall</button>
-    <button onclick="wall('#A8BBA2')">Green Wall</button>
-
     <button onclick="resetRoom()">Reset</button>
-  </span>
 
-  <button id="enter">Enter VR</button>
-  <button id="exit" hidden>Exit VR</button>
-  <button id="reset" hidden>Recenter</button>
+    <button onclick="enterVR()">Enter VR</button>
+    <button onclick="exitVR()">Exit VR</button>
+    <button onclick="recenter()">Recenter</button>
+  </div>
 
-  <div id="status"></div>
-</div>
+  <div id="message">Welcome to the Interactive Virtual Room</div>
 
-<a-scene
-  vr-mode-ui="enabled: false"
-  background="color: #D9E8F0">
+  <a-scene
+    id="scene"
+    embedded
+    background="color: #D9E8F0"
+    vr-mode-ui="enabled: true">
 
-  <!-- Floor -->
-  <a-box
-    position="0 -0.05 -2"
-    width="5"
-    height="0.1"
-    depth="4"
-    color="#D8C2A8">
-  </a-box>
+    <!-- Floor -->
+    <a-plane
+      position="0 0 0"
+      rotation="-90 0 0"
+      width="10"
+      height="10"
+      color="#B9A58D">
+    </a-plane>
 
-  <!-- Back Wall -->
-  <a-box
-    id="backWall"
-    position="0 1.5 -4"
-    width="5"
-    height="3"
-    depth="0.1"
-    color="#E7DFD2">
-  </a-box>
-
-  <!-- Side Walls -->
-  <a-box
-    position="-2.5 1.5 -2"
-    width="0.1"
-    height="3"
-    depth="4"
-    color="#C5D0C9">
-  </a-box>
-
-  <a-box
-    position="2.5 1.5 -2"
-    width="0.1"
-    height="3"
-    depth="4"
-    color="#C5D0C9">
-  </a-box>
-
-  <!-- Chair -->
-  <a-entity id="chair" position="0 0 -2">
-
-    <!-- Seat -->
+    <!-- Back Wall -->
     <a-box
-      class="chairColor"
-      position="0 0.5 0"
-      width="1"
-      height="0.1"
-      depth="1"
-      color="#D94B45">
+      class="wall"
+      position="0 2.5 -5"
+      width="10"
+      height="5"
+      depth="0.15"
+      color="#E8DCC8">
     </a-box>
 
-    <!-- Back -->
+    <!-- Left Wall -->
     <a-box
-      class="chairColor"
-      position="0 1 -0.45"
-      width="1"
-      height="1"
-      depth="0.1"
-      color="#D94B45">
+      class="wall"
+      position="-5 2.5 0"
+      width="0.15"
+      height="5"
+      depth="10"
+      color="#E8DCC8">
     </a-box>
 
-    <!-- Legs -->
-    <a-box position="-0.4 0.25 -0.4"
-      width="0.1" height="0.5" depth="0.1"
-      color="#C93F39"></a-box>
+    <!-- Right Wall -->
+    <a-box
+      class="wall"
+      position="5 2.5 0"
+      width="0.15"
+      height="5"
+      depth="10"
+      color="#E8DCC8">
+    </a-box>
 
-    <a-box position="0.4 0.25 -0.4"
-      width="0.1" height="0.5" depth="0.1"
-      color="#C93F39"></a-box>
+    <!-- Chair Group -->
+    <a-entity id="chair" position="0 0 -1">
 
-    <a-box position="-0.4 0.25 0.4"
-      width="0.1" height="0.5" depth="0.1"
-      color="#C93F39"></a-box>
+      <!-- Seat -->
+      <a-box class="chair-part"
+        position="0 1 0"
+        width="1.5"
+        height="0.25"
+        depth="1.3"
+        color="#C0392B">
+      </a-box>
 
-    <a-box position="0.4 0.25 0.4"
-      width="0.1" height="0.5" depth="0.1"
-      color="#C93F39"></a-box>
+      <!-- Backrest -->
+      <a-box class="chair-part"
+        position="0 1.75 -0.52"
+        width="1.5"
+        height="1.3"
+        depth="0.2"
+        color="#C0392B">
+      </a-box>
 
-  </a-entity>
+      <!-- Front Left Leg -->
+      <a-box class="chair-part"
+        position="-0.6 0.5 0.5"
+        width="0.15"
+        height="1"
+        depth="0.15"
+        color="#C0392B">
+      </a-box>
 
-  <!-- Camera -->
-  <a-camera
-    id="view"
-    position="0 1.6 0"
-    look-controls="magicWindowTrackingEnabled: false"
-    wasd-controls="acceleration: 18">
-  </a-camera>
+      <!-- Front Right Leg -->
+      <a-box class="chair-part"
+        position="0.6 0.5 0.5"
+        width="0.15"
+        height="1"
+        depth="0.15"
+        color="#C0392B">
+      </a-box>
 
-</a-scene>
+      <!-- Back Left Leg -->
+      <a-box class="chair-part"
+        position="-0.6 0.5 -0.5"
+        width="0.15"
+        height="1"
+        depth="0.15"
+        color="#C0392B">
+      </a-box>
 
-<script>
+      <!-- Back Right Leg -->
+      <a-box class="chair-part"
+        position="0.6 0.5 -0.5"
+        width="0.15"
+        height="1"
+        depth="0.15"
+        color="#C0392B">
+      </a-box>
 
-// Change chair color
-function color(c) {
-  document.querySelectorAll(".chairColor")
-    .forEach(e => e.setAttribute("color", c));
-}
+    </a-entity>
 
-// Move chair
-function moveChair(x) {
-  document.querySelector("#chair")
-    .setAttribute("position", {x: x, y: 0, z: -2});
-}
+    <!-- Table -->
+    <a-entity position="0 0 -3">
+      <a-box
+        position="0 1 0"
+        width="2"
+        height="0.15"
+        depth="1.2"
+        color="#795548">
+      </a-box>
 
-// Change wall color
-function wall(c) {
-  document.querySelector("#backWall")
-    .setAttribute("color", c);
-}
+      <a-box
+        position="0 0.5 0"
+        width="0.15"
+        height="1"
+        depth="0.15"
+        color="#795548">
+      </a-box>
+    </a-entity>
 
-// Layout A
-function layoutA() {
-  moveChair(-1.5);
-}
+    <!-- Decorative Object -->
+    <a-sphere
+      position="2 1 -2"
+      radius="0.5"
+      color="#D4AC0D">
+    </a-sphere>
 
-// Layout B
-function layoutB() {
-  moveChair(1.5);
-}
+    <!-- Camera -->
+    <a-entity
+      id="camera"
+      camera
+      look-controls
+      wasd-controls
+      position="0 1.6 4">
+    </a-entity>
 
-// Reset room
-function resetRoom() {
-  color("#C62828");
-  moveChair(0);
-  wall("#E8DCC8");
-}
+  </a-scene>
 
-const scene = document.querySelector("a-scene");
-const view = document.querySelector("#view");
+  <script>
+    const chair = document.querySelector("#chair");
+    const scene = document.querySelector("#scene");
+    const camera = document.querySelector("#camera");
+    const message = document.querySelector("#message");
 
-const enter = document.querySelector("#enter");
-const exit = document.querySelector("#exit");
-const reset = document.querySelector("#reset");
-const status = document.querySelector("#status");
-
-const renderer = scene.renderer;
-
-let active = false;
-let saved = null;
-let raw = null;
-let reference = null;
-
-const stereo = new THREE.StereoCamera();
-stereo.eyeSep = 0.064;
-
-const original = renderer.render.bind(renderer);
-
-// Convert degrees to radians
-const rad = THREE.MathUtils.degToRad;
-
-// Phone orientation
-function orientation(e) {
-
-  if (
-    e.alpha === null ||
-    e.beta === null ||
-    e.gamma === null
-  ) return;
-
-  const angle =
-    screen.orientation?.angle ??
-    window.orientation ??
-    0;
-
-  const euler = new THREE.Euler(
-    rad(e.beta),
-    rad(e.alpha),
-    -rad(e.gamma),
-    "YXZ"
-  );
-
-  raw = new THREE.Quaternion()
-    .setFromEuler(euler);
-
-  const fix = new THREE.Quaternion()
-    .setFromAxisAngle(
-      new THREE.Vector3(0, 0, 1),
-      -rad(angle)
-    );
-
-  raw.multiply(fix);
-
-  if (!reference) {
-    reference = raw.clone();
-    status.textContent = "Tracking active";
-  }
-
-  view.object3D.quaternion
-    .copy(saved)
-    .multiply(reference.clone().invert())
-    .multiply(raw);
-}
-
-// Render two separate eye views
-renderer.render = function(world, camera) {
-
-  if (!active || camera !== scene.camera) {
-    return original(world, camera);
-  }
-
-  camera.updateMatrixWorld(true);
-  stereo.update(camera);
-
-  const size = renderer.getSize(new THREE.Vector2());
-  const w = Math.floor(size.x / 2);
-  const h = size.y;
-
-  renderer.setScissorTest(true);
-
-  // Left eye
-  renderer.setViewport(0, 0, w, h);
-  renderer.setScissor(0, 0, w, h);
-  original(world, stereo.cameraL);
-
-  // Right eye
-  renderer.setViewport(w, 0, size.x - w, h);
-  renderer.setScissor(w, 0, size.x - w, h);
-  original(world, stereo.cameraR);
-
-  renderer.setScissorTest(false);
-  renderer.setViewport(0, 0, size.x, h);
-};
-
-// Enter VR mode
-enter.onclick = async () => {
-
-  if (!window.isSecureContext) {
-    status.textContent = "Use HTTPS for sensors";
-    return;
-  }
-
-  if (!window.DeviceOrientationEvent) {
-    status.textContent = "Orientation unavailable";
-    return;
-  }
-
-  try {
-
-    if (
-      typeof DeviceOrientationEvent.requestPermission === "function" &&
-      await DeviceOrientationEvent.requestPermission() !== "granted"
-    ) {
-      status.textContent = "Permission denied";
-      return;
+    function showMessage(text) {
+      message.textContent = text;
     }
 
-  } catch(e) {
-    status.textContent = "Sensor permission failed";
-    return;
-  }
+    // Change all chair parts
+    function changeChair(color) {
+      document.querySelectorAll(".chair-part").forEach(part => {
+        part.setAttribute("color", color);
+      });
 
-  saved = view.object3D.quaternion.clone();
-  reference = null;
-  raw = null;
+      showMessage("Chair color changed successfully");
+    }
 
-  view.setAttribute("look-controls", "enabled", false);
-  view.setAttribute("wasd-controls", "enabled", false);
+    // Change all three walls
+    function changeWalls(color) {
+      document.querySelectorAll(".wall").forEach(wall => {
+        wall.setAttribute("color", color);
+      });
 
-  active = true;
+      showMessage("All wall colors changed successfully");
+    }
 
-  document.querySelector("#design").hidden = true;
-  enter.hidden = true;
-  exit.hidden = false;
-  reset.hidden = false;
+    // Layout A
+    function layoutA() {
+      chair.setAttribute("position", "0 0 -1");
+      chair.setAttribute("rotation", "0 0 0");
+      showMessage("Layout A selected");
+    }
 
-  status.textContent =
-    "Waiting for sensor data; hold phone horizontally";
+    // Layout B
+    function layoutB() {
+      chair.setAttribute("position", "2 0 -1");
+      chair.setAttribute("rotation", "0 -25 0");
+      showMessage("Layout B selected");
+    }
 
-  window.addEventListener(
-    "deviceorientation",
-    orientation
-  );
-};
+    // Reset room
+    function resetRoom() {
+      changeChair("#C0392B");
+      changeWalls("#E8DCC8");
+      layoutA();
 
-// Recenter
-reset.onclick = () => {
-  reference = raw ? raw.clone() : null;
-};
+      showMessage("Room has been reset");
+    }
 
-// Exit VR
-exit.onclick = () => {
+    // Enter VR
+    async function enterVR() {
+      try {
+        if (!navigator.xr) {
+          showMessage("WebXR is not supported by this browser");
+          return;
+        }
 
-  active = false;
+        const supported =
+          await navigator.xr.isSessionSupported("immersive-vr");
 
-  window.removeEventListener(
-    "deviceorientation",
-    orientation
-  );
+        if (!supported) {
+          showMessage("VR mode is not supported on this device");
+          return;
+        }
 
-  if (saved) {
-    view.object3D.quaternion.copy(saved);
-  }
+        await scene.enterVR();
+        showMessage("Entering VR mode");
 
-  view.setAttribute("look-controls", "enabled", true);
-  view.setAttribute("wasd-controls", "enabled", true);
+      } catch (error) {
+        showMessage("Unable to enter VR mode");
+        console.error(error);
+      }
+    }
 
-  document.querySelector("#design").hidden = false;
+    // Exit VR
+    function exitVR() {
+      if (scene.is("vr-mode")) {
+        scene.exitVR();
+        showMessage("Exited VR mode");
+      } else {
+        showMessage("VR mode is not active");
+      }
+    }
 
-  enter.hidden = false;
-  exit.hidden = true;
-  reset.hidden = true;
+    // Recenter camera
+    function recenter() {
+      const controls = camera.components["look-controls"];
 
-  status.textContent = "Normal view";
-};
+      if (controls) {
+        controls.yawObject.rotation.set(0, 0, 0);
+        controls.pitchObject.rotation.set(0, 0, 0);
+      }
 
-</script>
+      showMessage("Camera view recentered");
+    }
+
+    // VR events
+    scene.addEventListener("enter-vr", function() {
+      showMessage("VR mode activated");
+    });
+
+    scene.addEventListener("exit-vr", function() {
+      showMessage("VR mode deactivated");
+    });
+  </script>
 
 </body>
 </html>
